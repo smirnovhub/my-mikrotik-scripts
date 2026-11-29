@@ -133,6 +133,9 @@
 
             $SetGlobalVar $stateVarName "down"
 
+            # Pause briefly to let RouterOS apply the changes
+            :delay 5s
+
             :if ($isEmpty) do={
                 $SendPrivateTelegramMessage ("$largeRedCircleEmoji $deviceName: Initial state is <b>DOWN</b> for <b>$isp1Name</b>. Active ISP: <b>$isp2Name</b>")
             } else={
@@ -161,6 +164,9 @@
             /ip dhcp-client set $isp2Interface use-peer-dns=no
 
             $SetGlobalVar $stateVarName "up"
+
+            # Pause briefly to let RouterOS apply the changes
+            :delay 5s
 
             :if ($isEmpty) do={
                 $SendPrivateTelegramMessage ("$largeGreenCircleEmoji $deviceName: Initial state is <b>UP</b> for <b>$isp1Name</b>. Active ISP: <b>$isp1Name</b>")

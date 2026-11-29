@@ -160,26 +160,6 @@
             /ip dhcp-client set $isp1Interface use-peer-dns=yes
             /ip dhcp-client set $isp2Interface use-peer-dns=no
 
-            :local isp2Ip [$GetDhcpClientAddress $isp2Interface]
-            :if ([:len $isp2Ip] > 0) do={
-                :log warning "$scriptName: removing connections for $isp2Name IP $isp2Ip..."
-
-                /ip firewall connection
-                :foreach idc in=[find where timeout>60 and reply-dst-address~$isp2Ip] do={
-                    remove [find where .id=$idc]
-                }
-
-                :foreach idc in=[find where timeout>10 and reply-dst-address~$isp2Ip] do={
-                    remove [find where .id=$idc]
-                }
-
-                :foreach idc in=[find where timeout>3 and reply-dst-address~$isp2Ip] do={
-                    remove [find where .id=$idc]
-                }
-            } else={
-                :log error "$scriptName: cannot remove connections because no DHCP IP found for $isp2Interface"
-            }
-
             $SetGlobalVar $stateVarName "up"
 
             :if ($isEmpty) do={

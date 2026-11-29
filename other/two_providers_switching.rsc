@@ -114,7 +114,7 @@
 
             /ip dhcp-client set $isp1Interface add-default-route=no
 
-            :delay 1s
+            :delay 3s
 
             /ip dhcp-client set $isp2Interface use-peer-dns=yes
             /ip dhcp-client set $isp1Interface use-peer-dns=no

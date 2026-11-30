@@ -113,6 +113,9 @@
             :log warning "$scriptName: all $confirmPingCount confirmation pings failed. Switching to $isp2Name..."
 
             /ip dhcp-client set $isp1Interface add-default-route=no
+
+            :delay 3s
+
             /ip dhcp-client set $isp2Interface use-peer-dns=yes
             /ip dhcp-client set $isp1Interface use-peer-dns=no
 

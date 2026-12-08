@@ -32,6 +32,9 @@
 
 # global variables not to be changed by user
 :global globalFunctionsReady false
+:global isDNSResolving false
+:global isDefaultRouteReachable false
+:global isTimeSync false
 
 # global functions
 :global DNSIsResolving
@@ -47,11 +50,18 @@
 # Parameters: None
 # Returns: True if DNS resolution succeeds, false otherwise.
 :set DNSIsResolving do={
+  :global isDNSResolving
+  :if ($isDNSResolving = true) do={
+    :return true
+  }
+
   :do {
     :resolve "dns.google"
   } on-error={
     :return false
   }
+
+  :set isDNSResolving true
   :return true
 }
 
@@ -77,9 +87,16 @@
 # Parameters: None
 # Returns: True if an active default route exists, false otherwise.
 :set DefaultRouteIsReachable do={
-  :if ([:len [/ip route find where dst-address=0.0.0.0/0 active !blackhole !routing-mark !unreachable gateway!=loopback]] > 0) do={
+  :global isDefaultRouteReachable
+  :if ($isDefaultRouteReachable = true) do={
     :return true
   }
+
+  :if ([:len [/ip route find where dst-address=0.0.0.0/0 active !blackhole !routing-mark !unreachable gateway!=loopback]] > 0) do={
+    :set isDefaultRouteReachable true
+    :return true
+  }
+
   :return false
 }
 
@@ -105,10 +122,16 @@
 # Parameters: None
 # Returns: True if NTP is synchronized, false or logs an error if not enabled.
 :set TimeIsSync do={
+  :global isTimeSync
+  :if ($isTimeSync = true) do={
+    :return true
+  }
+
   :if ([/system ntp client get enabled] = true) do={
     :do {
         # RouterOS 6.x
         :if ([:typeof [/system ntp client get last-adjustment]] = "time") do={
+            :set isTimeSync true
             :return true
         }
 
@@ -116,6 +139,7 @@
     } on-error={
       # RouterOS 7.x
       :if ([/system ntp client get status] = "synchronized") do={
+        :set isTimeSync true
         :return true
       }
 
@@ -124,6 +148,7 @@
   }
 
   :log error "TimeIsSync: NTP client is not enabled!"
+  :set isTimeSync true
   :return true
 }
 

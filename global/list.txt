@@ -5,7 +5,7 @@
 # :global DownloadAndImportScriptsFromList
 # $DownloadAndImportScriptsFromList https://github.com/smirnovhub/my-mikrotik-scripts/raw/refs/heads/master/global/list.txt
 
-f83aef627be8e5f1a1406cf04390c4ad https://github.com/smirnovhub/my-mikrotik-scripts/raw/e2c3ebbdb2327efa1e069c81cd2aa03313d64d4b/global/global_functions.rsc
+597c3ff46fd9676f76bc58cbb75dfbcc https://github.com/smirnovhub/my-mikrotik-scripts/raw/15db357342c398bb9a2be7c68a19430325d76f76/global/global_functions.rsc
 85a4e9b3bf05b767f7f6066b91a34a1f https://github.com/smirnovhub/my-mikrotik-scripts/raw/3ab8b3897b41057068a0f7cec41c9a135577d003/global/global_functions_array_str.rsc
 31e0e70f0867548de88c4dc391009349 https://github.com/smirnovhub/my-mikrotik-scripts/raw/059c6309f9f64be7c3e1a78e77c02310ac4d0494/global/global_functions_auto_update.rsc
 2f17ddfeb71258287b09afd3c6a00de5 https://github.com/smirnovhub/my-mikrotik-scripts/raw/6e107ef55f4fd570a2cf28caf2604b75ceb5d84a/global/global_functions_big_int.rsc

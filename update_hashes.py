@@ -6,8 +6,8 @@ import argparse
 import hashlib
 import subprocess
 
-from typing import List
 from pathlib import Path
+from typing import Callable, Dict, List, Set
 
 KEY_CONFIG = "config"
 KEY_BASE_URL = "base_url"
@@ -25,7 +25,7 @@ KEY_EXAMPLE_METHOD = "example_method"
 # Regular expression to find startup scripts array
 STARTUP_SCRIPTS_PATTERN = re.compile(r"(:local\s+startupScripts\s*\{)(.*?)(\})", re.DOTALL)
 
-HASH_FUNCTIONS = {
+HASH_FUNCTIONS: Dict[str, Callable[[Path], str]] = {
   "crc32": lambda filepath: f"{zlib.crc32(filepath.read_bytes()):08x}",
   "md5": lambda filepath: hashlib.md5(filepath.read_bytes()).hexdigest(),
   "sha1": lambda filepath: hashlib.sha1(filepath.read_bytes()).hexdigest(),
@@ -80,6 +80,10 @@ def process_task(task: dict) -> bool:
       return False
 
     for f_name in files:
+      if not isinstance(f_name, str):
+        print(f"Error: invalid file entry in '{KEY_HASH_LIST_FILES}': {f_name!r}")
+        return False
+
       file_path = repo_root / f_name
       if not file_path.exists() or not file_path.is_file() or file_path.stat().st_size == 0:
         print(f"Error: file missing or empty: {f_name}")
@@ -120,8 +124,8 @@ def process_task(task: dict) -> bool:
       print(f"Error: no files found for pattern '{pattern}' in path '{search_path_raw}'.")
       return False
 
-  seen_names = {}
-  duplicate_paths = set()
+  seen_names: Dict[str, Path] = {}
+  duplicate_paths: Set[Path] = set()
 
   # Track files by their base name to catch duplicates across different directories
   for f_path in target_files:
@@ -139,7 +143,7 @@ def process_task(task: dict) -> bool:
     print(f"Error: duplicate file names detected across paths:\n{formatted_dupes}")
     return False
 
-  lines_to_keep = []
+  lines_to_keep: List[str] = []
 
   # Extract existing comments from the list file before truncation
   if not hash_list_path.exists():
@@ -164,9 +168,11 @@ def process_task(task: dict) -> bool:
     lines_to_keep = all_lines[:example_line_index + 1]
     if lines_to_keep and not lines_to_keep[-1].endswith("\n"):
       lines_to_keep[-1] += "\n"
+
     list_rel_path = Path(hash_list_file_raw).as_posix()
     example_prefix = example_url if example_url is not None else ""
     full_list_url = f"{example_prefix}{list_rel_path}"
+
     lines_to_keep.append(f"# :global {method}\n")
     lines_to_keep.append(f"# ${method} {full_list_url}\n")
   elif last_comment_index != -1:
